@@ -52,3 +52,12 @@ def empty_cache():
     if hasattr(mod, "empty_cache"):
         mod.empty_cache()
     return
+
+
+def format_mem_info() -> str:
+    """Return the current accelerator's memory use as 'used/total GiB'."""
+    free, total = mem_get_info()
+    if total == 0:
+        return "n/a"
+    used = free
+    return f"{used / 1024**2:.1f}/{total / 1024**2:.1f} GiB"
