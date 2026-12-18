@@ -20,7 +20,7 @@ from torch.nn.parallel import DistributedDataParallel
 from transformers.modeling_utils import PreTrainedModel
 
 from speculators.train.distributed import get_rank, is_distributed
-from speculators.utils.util import get_current_device
+from speculators.utils.util import format_mem_info, get_current_device
 
 logger = logging.getLogger("speculators")
 
@@ -446,6 +446,7 @@ class DistributedCheckpointer(BaseCheckpointer):
 
         if get_rank() == 0:
             # Only rank 0 saves the checkpoint
+            logger.info("Saving checkpoint %s (memory %s)", epoch, format_mem_info())
             model.save_pretrained(self.path / str(epoch), state_dict=model_state_dict)
             patch_config_dtype(self.path / str(epoch) / "config.json", float_dtype)
             torch.save(optimizer_state_dict, self.optimizer_path(epoch))
